@@ -1,0 +1,57 @@
+import heapq
+
+# Graph representation (Adjacency list)
+graph = {
+    'A': {'B': 40, 'C': 11.18, 'K': 20},
+    'B': {'A': 40, 'H': 10, 'F': 22.36},
+    'C': {'A': 11.18, 'D': 10},
+    'D': {'C': 10, 'F': 5},
+    'E': {'K': 14.14, 'F': 10},
+    'F': {'D': 5, 'E': 10, 'B': 22.36, 'L': 10},
+    'G': {'H': 10, 'I': 5},
+    'H': {'B': 10, 'G': 10},
+    'I': {'G': 5, 'J': 10},
+    'J': {'I': 10, 'M': 5},
+    'K': {'A': 20, 'E': 14.14, 'L': 20},
+    'L': {'K': 20, 'F': 10, 'M': 20},
+    'M': {'L': 20, 'J': 5}
+}
+
+# Heuristic values (Straight line distance to M)
+h = {
+    'A': 44.72, 'B': 20, 'C': 33.54, 'D': 25, 'E': 31.62,
+    'F': 22.36, 'G': 14.14, 'H': 10, 'I': 11.18, 'J': 5,
+    'K': 40, 'L': 20, 'M': 0
+}
+
+def a_star(start, goal):
+    open_list = []
+    heapq.heappush(open_list, (h[start], 0, start, [start]))
+
+    visited = set()
+
+    while open_list:
+        f, g, current, path = heapq.heappop(open_list)
+
+        if current == goal:
+            return path, g
+
+        if current in visited:
+            continue
+
+        visited.add(current)
+
+        for neighbor, cost in graph[current].items():
+            if neighbor not in visited:
+                new_g = g + cost
+                new_f = new_g + h[neighbor]
+                heapq.heappush(open_list, (new_f, new_g, neighbor, path + [neighbor]))
+
+    return None, float('inf')
+
+
+# Run A*
+path, cost = a_star('A', 'M')
+
+print("Optimal Path:", " -> ".join(path))
+print("Total Cost:", cost)
